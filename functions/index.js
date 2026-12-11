@@ -15,14 +15,15 @@ const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { defineSecret } = require('firebase-functions/params');
 const admin = require('firebase-admin');
-const { FieldValue } = require('firebase-admin/firestore');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+const { getAuth } = require('firebase-admin/auth');
 const crypto = require('crypto');
 const Sentry = require('@sentry/google-cloud-serverless');
 const { scrubServerEvent } = require('./errorScrubbing');
 
 admin.initializeApp();
 
-const db = admin.firestore();
+const db = getFirestore();
 
 // 🆕 تتبع الأخطاء (Sentry) — أول استخدام لـ defineSecret في هذا الملف. كل
 // دالة onCall/onSchedule مُصدَّرة تحتاج secrets: [SENTRY_DSN] في إعداداتها كي
@@ -239,7 +240,7 @@ exports.manageTrip = onCall(
     // يصبح منظّمها، والمسؤول ليس استثناءً بعد اليوم. نجلبه هنا (لا بعد
     // الكتابة) ليفشل الطلب مبكراً إن تعذّر جلب الحساب، بدل إنشاء رحلة يتعذّر
     // بعدها منح صاحبها دور منظّمها.
-    const userRecord = mode === 'create' ? await admin.auth().getUser(request.auth.uid) : null;
+    const userRecord = mode === 'create' ? await getAuth().getUser(request.auth.uid) : null;
 
     const tripRef = db.collection('trips').doc(tripId);
     const existing = await tripRef.get();
@@ -370,7 +371,7 @@ exports.manageTrip = onCall(
         trips: { ...existingTrips, [tripId]: true },
       };
       assertClaimsFitTokenLimit(nextClaims);
-      await admin.auth().setCustomUserClaims(request.auth.uid, nextClaims);
+      await getAuth().setCustomUserClaims(request.auth.uid, nextClaims);
     }
 
     await recordMembership(tripId, userRecord, { role: 'organizer' });
@@ -556,7 +557,7 @@ exports.manageMember = onCall(
 
     let userRecord;
     try {
-      userRecord = await admin.auth().getUser(uid);
+      userRecord = await getAuth().getUser(uid);
     } catch {
       // الحساب محذوف من Auth لكن سطره باقٍ في السجلّ — ننظّف السطر ولا نفشل.
       await memberDocRef.delete();
@@ -588,7 +589,7 @@ exports.manageMember = onCall(
     delete nextTrips[tripId];
 
     if (wasMember) {
-      await admin.auth().setCustomUserClaims(uid, { ...existingClaims, trips: nextTrips });
+      await getAuth().setCustomUserClaims(uid, { ...existingClaims, trips: nextTrips });
     }
 
     // يُحذف دائماً ولو لم يكن عضواً في الـ claims — سطر بلا عضوية سجلٌّ يكذب،
@@ -807,12 +808,12 @@ async function revokeDeletedTripAccess(tripId) {
   let pageToken;
   let revoked = 0;
   do {
-    const page = await admin.auth().listUsers(1000, pageToken);
+    const page = await getAuth().listUsers(1000, pageToken);
     for (const u of page.users) {
       const trips = u.customClaims && u.customClaims.trips;
       if (!trips || !(tripId in trips)) continue;
       const { [tripId]: _removed, ...rest } = trips;
-      await admin.auth().setCustomUserClaims(u.uid, { ...u.customClaims, trips: rest });
+      await getAuth().setCustomUserClaims(u.uid, { ...u.customClaims, trips: rest });
       revoked++;
     }
     pageToken = page.pageToken;
@@ -1139,7 +1140,7 @@ exports.joinViaInvite = onCall(
 
     // 🆕 ندمج مع أي رحلات سابقة تحقق منها هذا المستخدم بدل استبدال الـ Custom
     // Claims بالكامل (setCustomUserClaims يستبدل القيمة كلها، لا يدمجها تلقائياً).
-    const userRecord = await admin.auth().getUser(request.auth.uid);
+    const userRecord = await getAuth().getUser(request.auth.uid);
     const existingTrips = (userRecord.customClaims && userRecord.customClaims.trips) || {};
 
     const nextClaims = {
@@ -1148,7 +1149,7 @@ exports.joinViaInvite = onCall(
     };
     assertClaimsFitTokenLimit(nextClaims);
 
-    await admin.auth().setCustomUserClaims(request.auth.uid, nextClaims);
+    await getAuth().setCustomUserClaims(request.auth.uid, nextClaims);
     await recordMembership(tripId, userRecord);
 
     // 🆕 نموذج الهوية الهجين: تزويد ملف مسافر تلقائياً إن لم يوجد له واحد بعد
@@ -1470,7 +1471,7 @@ exports.restoreTrip = onCall(
     // 🆕 المسؤول المستعيد يصبح منظّم الرحلة — سطر عضوية + organizesTripIds،
     // نفس تزويد manageTrip عند الإنشاء (أفضل جهد، لا يُفشل الاستعادة إن أخفق).
     try {
-      const userRecord = await admin.auth().getUser(request.auth.uid);
+      const userRecord = await getAuth().getUser(request.auth.uid);
       await recordMembership(tripId, userRecord, { role: 'organizer' });
       await db.collection('users').doc(request.auth.uid).set(
         { organizesTripIds: FieldValue.arrayUnion(tripId) },

@@ -12,11 +12,12 @@
   },
   "dependencies": {
     "@sentry/google-cloud-serverless": "^10.70.0",
-    "firebase-admin": "^12.1.0",
-    "firebase-functions": "^7.3.2"
+    "firebase-admin": "^14.6.0",
+    "firebase-functions": "^7.4.0"
   },
   "private": true,
   "allowScripts": {
-    "protobufjs@7.6.5": true
+    "@firebase/util@1.15.3": true,
+    "protobufjs@7.6.6": true
   }
 }
