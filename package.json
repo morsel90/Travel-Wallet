@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@sentry/react": "^10.70.0",
-    "firebase": "^12.19.0",
+    "firebase": "^13.5.0",
     "lucide-react": "^1.44.0",
     "motion": "^13.2.0",
     "react": "^19.3.0",
@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@firebase/rules-unit-testing": "^5.0.2",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@playwright/test": "^1.63.0",
     "@sentry/vite-plugin": "^5.4.0",
     "@storybook/addon-a11y": "^10.5.7",
@@ -65,5 +65,13 @@
     "vite": "^8.3.0",
     "vite-plugin-pwa": "^1.3.0",
     "vitest": "^5.0.0"
+  },
+  "allowScripts": {
+    "@firebase/util@1.15.4": true,
+    "@sentry/cli@2.58.6": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "protobufjs@7.6.6": true,
+    "re2@1.27.2": true
   }
 }
