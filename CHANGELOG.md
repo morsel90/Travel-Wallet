@@ -6,6 +6,18 @@
 
 ---
 
+## آخر تحديث: 2026-12-11 (٢)
+
+### What changed on 2026-12-11 (٢) — الدوال على Node 24، وتوثيق الأرضية الجديدة
+
+- **`firebase.json` ← `runtime: "nodejs24"`، و`functions/package.json` ← `engines.node: "24"`** (ومعهما سطر `engines` في `functions/package-lock.json`). المكانان يجب أن يتّفقا، والنشر يقرأ `firebase.json` وحده (انظر *Functions runtime* في `docs/REFERENCE.md`). السبب: `firebase-tools` يحدّد لـ Node 22 في Cloud Functions إيقافاً في **2027-04-30** وإزالةً في **2027-10-31**، وNode 24 ‏GA حتى 2028. ومعه يتّفق الطرفان: CI والواجهة على 24 منذ #134، والدوال كانت وحدها على 22.
+- لا تغيير في الكود ولا في التبعيات: `firebase-functions` ‏7.4 يعلن `node >=18`، و`firebase-admin` ‏14 يعلن `>=22`.
+- ⚠️ **يحتاج نشر الدوال:** `firebase deploy --only functions` — تغيير الـ runtime يُعيد نشر الدوال الاثنتي عشرة كلها.
+- **التوثيق:** `README.md` و`CLAUDE.md` كانا ما زالا يذكران Node 22.12 وFirebase 12 و`rules-unit-testing` 5؛ صارت Node 24.12 وFirebase 13 و6. وفقرة *Functions runtime* في `docs/REFERENCE.md` تذكر الآن 24.
+- **التحقق (Node 24.24):** محاكي الدوال حمّل الدوال الاثنتي عشرة من المصدر بلا تحذير عدم تطابق نسخة · E2E ‏**45 من 46** (`critical-flow` يفشل بالمثل على `main` لسبب في بيئة الفحص) · `npm ci` في `functions/` بلا `EBADENGINE`.
+
+---
+
 ## آخر تحديث: 2026-12-11
 
 ### What changed on 2026-12-11 — ترقية التبعيات: شجرة الإنتاج بلا ثغرات، وNode 24 أرضيةً جديدة
