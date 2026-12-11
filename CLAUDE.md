@@ -63,12 +63,12 @@
 | Icons | Lucide React | ^1.44.0 |
 | Animations | Motion (سابقاً Framer Motion) | ^13.2.0 |
 | Virtual List | React Virtuoso | ^4.18.10 |
-| Backend | Firebase Auth + Firestore | ^12.19.0 |
+| Backend | Firebase Auth + Firestore | ^13.5.0 (🆕 needs Node 24.12+) |
 | Offline | Firestore `persistentLocalCache` | — |
-| Cloud Functions | Firebase v2 onCall (Node 22) | — |
+| Cloud Functions | Firebase v2 onCall (Node 24) | — |
 | PWA | vite-plugin-pwa (generateSW) | ^1.3.0 |
 | Testing (unit) | Vitest + React Testing Library | ^5.0.0 |
-| Testing (rules) | @firebase/rules-unit-testing + Firestore emulator | ^5.0.2 |
+| Testing (rules) | @firebase/rules-unit-testing + Firestore emulator | ^6.0.0 |
 | Testing (E2E) | Playwright (chromium) + Auth/Firestore/Functions emulators | ^1.63.0 |
 | Component workshop | Storybook (react-vite) | ^10.5.7 (resolves to 10.6.0) |
 | Linting | ESLint (flat config) — 🆕 no Prettier, removed 2026-09-12 | ^10.10.0 |
@@ -142,7 +142,7 @@
 ## Development Setup
 
 ```bash
-# Prerequisites: Node.js v22.12+ (أو 24.x/26+ — يفرضها Vitest 5)، Firebase CLI، Vercel CLI
+# Prerequisites: Node.js v24.12+ (أو 26+ — يفرضها firebase 13)، Firebase CLI، Vercel CLI
 
 # 1. Install dependencies
 npm install

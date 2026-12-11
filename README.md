@@ -16,14 +16,14 @@
 
 ## التقنيات
 
-React 19 · TypeScript 5.9 · Vite 8 (Rolldown) · Tailwind CSS 4 · Firebase 12
+React 19 · TypeScript 5.9 · Vite 8 (Rolldown) · Tailwind CSS 4 · Firebase 13
 (Auth + Firestore) · vite-plugin-pwa (Workbox) · Vitest · Playwright.
 
 ## المتطلبات
 
-Node.js **22.12 أو أحدث** (أو 24.x، أو 26+)، و npm. الأرضية يفرضها Vitest 5
-تحديداً — لا يعمل على Node 20 إطلاقاً — ونفس النسخة (22) يستعملها CI ودوال
-Firebase السحابية.
+Node.js **24.12 أو أحدث** (أو 26+)، و npm. الأرضية يفرضها `firebase` 13
+(كل حزم `@firebase/*` تعلن `node >=24.12.0`)، ونفس النسخة (24) يستعملها CI
+ودوال Firebase السحابية.
 
 **أرضية المتصفح: Safari 16.4+ / Chrome 111+ / Firefox 128+** — أي **iOS 16.4
 فأحدث** على الجوال. يفرضها CSS المولَّد من Tailwind 4 (`@property` وألوان
