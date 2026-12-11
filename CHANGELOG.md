@@ -6,6 +6,37 @@
 
 ---
 
+## آخر تحديث: 2026-12-11
+
+### What changed on 2026-12-11 — ترقية التبعيات: شجرة الإنتاج بلا ثغرات، وNode 24 أرضيةً جديدة
+
+ثلاث دفعات في PR ‏#132 (مدموج) و#134 (حلّ محلّ #133 المغلق). القصد صيانة أمنية لا ميزة: `npm audit` على `main` كان قد عاد إلى **61 ثغرة (5 critical)**، منها **6 في شجرة الإنتاج** بعد أن كانت صفراً.
+
+**١) تحديثات داخل النطاقات (#132).** `npm update` ثم `npm audit fix` **بلا `--force`** في الجذر وفي `functions/`. الحصيلة: 61 ← **23، وصفر critical**.
+- 🐛 **وكسرت فحص الأنواع بلا أن تُغيّر نسخة مباشرة واحدة:** `@types/node` (تبعية غير مباشرة) انتقل 22 ← 26، والقديم كان يعرّف `Array.prototype.at` فيغطّي على `lib: ES2020`. ثلاثة أخطاء في `useTripWorkspace.test.ts`. صار `lib` و`target` في `tsconfig.json` **`ES2022`** — آمن لأن أرضية المتصفح (Safari 16.4+) تدعم ES2022 كاملاً، و`tsconfig` لا يُنتج ملفات أصلاً (`--noEmit`)؛ Vite هو من يحوّل الكود.
+
+**٢) الدوال: `firebase-admin` 12.7 ← 14.6، و`firebase-functions` 7.3 ← 7.4.**
+- 🐛 **v14 حذف الواجهة المسمّاة كلياً** — `admin.firestore()` و`admin.auth()` لم تعودا موجودتين. فكان `functions/index.js` يفشل **عند التحميل**: `TypeError: admin.firestore is not a function` — أي كل الدوال معطّلة لو نُشرت. صارت `getFirestore()` من `firebase-admin/firestore` و`getAuth()` من `firebase-admin/auth` (10 مواضع)؛ `admin.initializeApp()` باقٍ كما هو.
+- ثغرات `functions/`: 15 (2 critical) ← **صفر**.
+- ⚠️ **يحتاج نشر الدوال:** `firebase deploy --only functions`.
+
+**٣) `firebase` 12.19 ← 13.5، و`@firebase/rules-unit-testing` 5 ← 6.**
+- 13.5 يرفع `@grpc/grpc-js` من `~1.9` إلى `~1.14.7`، فيُغلق **آخر 4 ثغرات high في شجرة الإنتاج ← صفر**. (13.4 ما زال على `~1.9.0`.)
+- الحزمتان معاً: `rules-unit-testing` 6 يشترط `firebase@^13`.
+- الثمن: حزمة `firebase-sdk` ‏189.5 ← **201.2 kB** مضغوطة (+6%).
+- ⚠️ **لا تتبع اقتراح `npm audit`:** كان يقترح إصلاح ثغرة gRPC **بالرجوع إلى `firebase@9.14.0`**.
+
+**٤) أرضية Node: 22.12 ← 24.12.** كل حزم `@firebase/*` في الإصدار 13 و`rules-unit-testing` 6 تعلن `engines.node: ">=24.12.0"`. صار `engines` ← `"^24.12.0 || >=26.0.0"`، وCI ← `node-version: '24'` في الوظائف الست، وVercel يقرأ النسخة من `engines`.
+- **الدوال باقية على `nodejs22`**: إيقافها في Cloud Functions **2027-04-30**، وإزالتها **2027-10-31**. نقلها إلى `nodejs24` بند قادم.
+
+**٥) `allowScripts` في `package.json`** لست حزم، بدل `allow-scripts` في `.npmrc` محلي. ⚠️ المفاتيح مقيّدة بالنسخة: ترقية أيٍّ منها تعيدها «غير مراجَعة».
+
+**ما بقي:** TypeScript 7 (ينتظر `typescript-eslint`)، و`tar` (تطوير فقط، ينتظر `firebase-tools`)، وترقيات رئيسية اختيارية (Sentry 11، Storybook 11، `motion` 15، `vite-plugin-pwa` 2)، وتذبذب `e2e/organizer-role.spec.ts` القائم قبل الترقية.
+
+**التحقق (Node 24.24):** lint وtypecheck ×3 نظيفة · **899** اختبار وحدة · **166** اختبار قواعد · E2E ‏**45 من 46** (`critical-flow` يفشل بالمثل على `main` لسبب في بيئة الفحص) · بناء الإنتاج · `npm audit --omit=dev`: **صفر**.
+
+---
+
 ## آخر تحديث: 2026-10-02
 
 ### What changed on 2026-10-02 (٣) — إعداد Vite أصغر: ما بقي من إصدارات سابقة
