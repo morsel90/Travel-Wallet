@@ -6,6 +6,19 @@
 
 ---
 
+## آخر تحديث: 2026-12-18 (٢)
+
+### What changed on 2026-12-18 (٢) — تحديثات التبعيات داخل النطاقات
+
+`npm update` في الجذر وفي `functions/`، **بلا `--force` وبلا أي ترقية رئيسية**. لا تغيير في `package.json`، فقط ملفّا القفل.
+- **الواجهة:** `firebase` 13.5.1 · `vite` 8.4.4 · `@playwright/test` 1.66.1 · `eslint` 10.17 · `typescript-eslint` 8.76 · `lucide-react` 1.94 · `react-virtuoso` 4.18.27 · `@sentry/react` 10.78.2 · Storybook 10.6.11 · `firebase-tools` 15.40.
+- **الدوال:** `firebase-admin` 14.7 · `firebase-functions` 7.4.1 · `@sentry/google-cloud-serverless` 10.78.2.
+- **الأمان:** شجرة الإنتاج بلا ثغرات (الجذر والدوال). أدوات التطوير ما زالت **18 (واحدة high في `tar`)**: `firebase-tools` 15 يقيّد `tar ^7.5` والإصلاح في 8 — لا يُغلق إلا بترقية `firebase-tools` إلى 16. والبقية عبر `@sentry/vite-plugin` 5 و`vite-plugin-pwa` (glob) و`firebase-tools`. كلها أدوات بناء/محاكاة لا تصل إلى المستخدم.
+- ⚠️ **يُستحسن نشر الدوال** (`firebase deploy --only functions`) لتأخذ `firebase-admin` 14.7 و`firebase-functions` 7.4.1 — لا تغيير سلوكي متوقّع.
+- **التحقق (Node 24):** lint · typecheck ×3 · ‏906 اختبار وحدة · ‏166 اختبار قواعد · E2E ‏**47 من 48** (`critical-flow` يفشل بالمثل على `main` لسبب في بيئة الفحص) · build.
+
+---
+
 ## آخر تحديث: 2026-12-18
 
 ### What changed on 2026-12-18 — «مصفّاة» لا تكذب، والتسوية ممكنة بعد انتهاء الرحلة
