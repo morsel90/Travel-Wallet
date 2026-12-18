@@ -914,10 +914,23 @@ async function settledClosureBlock(tripId, tripData) {
   if ((tripData.status || 'active') === 'active') {
     return `لا يمكن حذف "${tripId}" وهي نشطة وفيها مسافرون أو مصاريف. غيّر حالتها إلى «منتهية» أولاً، وسوِّ الحسابات، ثم احذفها.`;
   }
-  const { remaining } = await readLedger(tripId);
-  const open = [...remaining.values()].filter((v) => settlementDirectionJs(Math.round(v * 100) / 100) !== 'settled').length;
-  if (open > 0) {
-    return `لا يمكن حذف "${tripId}" قبل تسوية حساباتها — ${open === 1 ? 'مسافر واحد رصيده' : `${open} من المسافرين أرصدتهم`} غير صفري. سجّل التحويلات من قسم «الأرصدة»، ثم احذفها.`;
+  const { travelers, remaining } = await readLedger(tripId);
+  // 🆕 الرسالة تسمّي كل رصيد مفتوح ومبلغه — كانت تقول «مسافر واحد رصيده غير
+  // صفري» فقط، وقسم «الأرصدة» يقول «مصفّاة» لأن الرصيد في طرف واحد (رحلة
+  // البحرين: تحويلٌ بين مسافرَين سُجّل إيداعاً، فبقي المبلغ في الصندوق). فصار
+  // المستخدم بين رسالتين متناقضتين بلا مخرج. انظر src/utils/openBalances.ts.
+  const open = travelers
+    .map((t) => ({ name: t.shortName || t.name || String(t.id), v: Math.round((remaining.get(t.id) ?? 0) * 100) / 100 }))
+    .filter(({ v }) => settlementDirectionJs(v) !== 'settled');
+  if (open.length > 0) {
+    const list = open.map(({ name, v }) => `${name} ${v > 0 ? 'له' : 'عليه'} ${Math.abs(v).toFixed(2)}`).join('، ');
+    const oneSided = open.every(({ v }) => v > 0) || open.every(({ v }) => v < 0);
+    const hint = oneSided
+      ? (open[0].v > 0
+        ? ' لا مَدين يقابله، فالمبلغ باقٍ في الصندوق: إن أُعيد لصاحبه أو كان تحويلاً بين مسافرَين سُجّل إيداعاً، فاخصمه من «المودَع»، ثم سجّل التحويلات من قسم «الأرصدة» إن ظهرت.'
+        : ' صُرف من الصندوق أكثر مما أُودع: أضف الإيداع الناقص في «المودَع»، ثم سجّل التحويلات من قسم «الأرصدة» إن ظهرت.')
+      : ' سجّل التحويلات من قسم «الأرصدة»، ثم احذفها.';
+    return `لا يمكن حذف "${tripId}" قبل تسوية حساباتها — ${list} ريال.${hint}`;
   }
   return null;
 }
@@ -2295,10 +2308,15 @@ exports.recordSettlement = onCall(
     if (!tripSnap.exists) {
       throw new HttpsError('not-found', `الرحلة "${tripId}" غير موجودة.`);
     }
-    // نفس شرط tripAcceptsWrites في القواعد: رحلة منتهية أو مؤرشفة لا تقبل
-    // حركات مالية جديدة، ولا استثناء للمسؤول هناك ولا هنا.
-    if ((tripSnap.data().status || 'active') !== 'active') {
-      throw new HttpsError('failed-precondition', 'الرحلة ليست نشطة — لا يمكن تسجيل حركات مالية جديدة فيها.');
+    // نفس شرط tripAcceptsWrites في القواعد (وrecordDeposit): المؤرشفة وحدها
+    // تُرفض، ولا استثناء للمسؤول هناك ولا هنا.
+    //
+    // ⚠️ كان الشرط «ليست نشطة» فيرفض المنتهية أيضاً — ومسار الحذف نفسه يقول
+    // «غيّرها إلى منتهية أولاً، ثم سوِّ الحسابات». التسوية تأتي بعد انتهاء الرحلة
+    // بطبيعتها، وحذف قيد السداد (القواعد) كان مسموحاً في المنتهية دون تسجيله.
+    // السداد لا يُنشئ ديناً (السقف أدناه)، فلا خطر في قبوله بعد الانتهاء.
+    if ((tripSnap.data().status || 'active') === 'archived') {
+      throw new HttpsError('failed-precondition', 'الرحلة مؤرشفة — لا يمكن تسجيل حركات مالية جديدة فيها.');
     }
 
     const transfer = Math.round(amount * 100) / 100;

@@ -3,6 +3,7 @@
 // على الطباعة الأصلية للمتصفح لضمان تشكيل عربي مثالي (المتصفح يرسم النص).
 
 import type { Traveler, TravelerBalance, Settlement, CategoryTotal, Expense, ItinerarySegment, PeriodKey } from '../../types'
+import { summarizeOpenBalances } from '../../utils/openBalances'
 import { buildDailySummary, buildPeriodOverview, isCreditKind, statementKindLabel, type AccountStatement, type MergedTimeline } from '../../utils/reportData'
 
 const fmt = (n: number): string => n.toFixed(2)
@@ -72,6 +73,7 @@ export const PrintableTripReport = ({ tripName, generatedAt, travelers, expenses
   const deposited = balances.reduce((s, b) => s + b.deposited, 0)
   const spent = balances.reduce((s, b) => s + b.totalExpenses, 0)
   const remaining = balances.reduce((s, b) => s + b.remaining, 0)
+  const openSummary = summarizeOpenBalances(balances)
   const days = new Set(expenses.map(e => e.date)).size
   const hasPeriods = !!periods && periods.length > 0
   const daily = hasPeriods ? [] : buildDailySummary(expenses)
@@ -154,7 +156,13 @@ export const PrintableTripReport = ({ tripName, generatedAt, travelers, expenses
       </table>
 
       <SectionTitle>التسويات المقترحة</SectionTitle>
-      {settlements.length === 0 ? (
+      {settlements.length === 0 && openSummary.open.length > 0 ? (
+        <p className="text-slate-700">
+          لا تحويلات بين المسافرين، لكن الحسابات لم تُصفَّ بعد —{' '}
+          {openSummary.fundResidue >= 0 ? 'في الصندوق مال لم يُصرف لصالح' : 'صُرف من الصندوق أكثر مما أُودع، على'}:{' '}
+          {openSummary.open.map(o => `${o.name} ${Math.abs(o.amount).toFixed(2)} ﷼`).join('، ')}.
+        </p>
+      ) : settlements.length === 0 ? (
         <p className="text-slate-500">لا توجد تسويات مطلوبة — الأرصدة متساوية.</p>
       ) : (
         <table className="w-full border-collapse">

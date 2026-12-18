@@ -10,11 +10,13 @@
 // مكوّنات *Panel.tsx. المسافرون يُمرَّرون كخاصية (لا `useTripData`) لأن
 // الحاجة إليهم هنا سطر واحد: تحويل معرّف/اسم إلى الاسم المختصر.
 import { useState } from 'react'
-import type { Repayment, Settlement, Traveler } from '../types'
+import type { Repayment, Settlement, Traveler, TravelerBalance } from '../types'
 import { cn } from '../utils/cn'
 import { haptic } from '../utils/haptics'
 import { ArrowRightLeft, Trash2 } from '../icons'
 import EmptyState from './EmptyState'
+import OpenBalancesNotice from './OpenBalancesNotice'
+import { summarizeOpenBalances } from '../utils/openBalances'
 import { SettlementsPanelSkeleton } from './Skeleton'
 
 interface SettlementsPanelProps {
@@ -37,12 +39,18 @@ interface SettlementsPanelProps {
    * التسوية إلى القائمة، فيُعاد تسجيلها بالمبلغ الصحيح إن كان الحذف تصحيحاً.
    */
   onDeleteRepayment?: (id: string) => void
+  /**
+   * 🆕 أرصدة المسافرين — لتقرير «مصفّاة» من الأرصدة نفسها لا من غياب التسويات.
+   * رصيدٌ في طرف واحد (مال باقٍ في الصندوق) لا يُنتج تسوية، لكنه ليس تصفية.
+   */
+  balances?: TravelerBalance[]
 }
 
 export const SettlementsPanel = ({
   isInitialLoading, settlements, travelers, hasExpenses, onRecordTransfer, recordingKey,
-  repayments = [], onDeleteRepayment,
+  repayments = [], onDeleteRepayment, balances = [],
 }: SettlementsPanelProps) => {
+  const openSummary = summarizeOpenBalances(balances)
   // 🆕 تأكيد حذف قيد السداد — نفس نمط تأكيد التسجيل: نقرة تكشف «تأكيد» في
   // السطر نفسه. الحذف ليّن، لكنه يُعيد ديناً إلى القائمة، فلا يمرّ بلمسة خاطئة.
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
@@ -87,6 +95,8 @@ export const SettlementsPanel = ({
           title="لا توجد أرصدة بعد"
           description="تظهر بعد أول مصروف."
         />
+      ) : settlements.length === 0 && openSummary.open.length > 0 ? (
+        <OpenBalancesNotice summary={openSummary} />
       ) : settlements.length === 0 ? (
         <div className="bg-white rounded-2xl shadow-xs border border-slate-200 py-8 text-center text-slate-400 font-medium text-sm">
           🎉 الحسابات مصفّاة

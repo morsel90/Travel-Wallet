@@ -10,6 +10,8 @@ import { calculateSettlements, calculateCategoryTotals } from '../../utils/calcu
 import { filterCycleExpenses } from '../../utils/longTerm'
 import { formatPeriodLabel, isInPeriod } from '../../utils/period'
 import { PrintableTripReport } from './PrintDocs'
+import OpenBalancesNotice from '../OpenBalancesNotice'
+import { summarizeOpenBalances } from '../../utils/openBalances'
 
 interface ReportsViewProps {
   travelers: Traveler[]
@@ -215,6 +217,7 @@ function ReportsView({ travelers, expenses, balances, settlements, categoryTotal
             remaining={currentTotals.remaining}
             caption={`${formatPeriodLabel(currentPeriod!)} · ${currentPeriodExpenses.length} مصروف · ${travelers.length} مسافر · ${currentTotals.days} يوم`}
             settlements={currentSettlements}
+            balances={currentPeriodBalances}
             categoryTotals={currentCategoryTotals}
             repayments={repayments.filter(r => isInPeriod(r.date, currentPeriod!, cycleStartDay))}
             nameOf={nameOf}
@@ -239,6 +242,7 @@ function ReportsView({ travelers, expenses, balances, settlements, categoryTotal
               remaining={fullTotals.remaining}
               caption={`${expenses.length} مصروف · ${travelers.length} مسافر · ${fullTotals.days} يوم`}
               settlements={settlements}
+              balances={balances}
               categoryTotals={categoryTotals}
               repayments={repayments}
               nameOf={nameOf}
@@ -382,8 +386,9 @@ function KpiCard({ Icon, label, value, tone }: { Icon: typeof Wallet; label: str
  *  (الدورة الحالية أو الرحلة كاملة) والتسميات. */
 function SummaryBody({
   depositLabel, remainingLabel, deposited, spent, remaining, caption, settlements, categoryTotals,
-  repayments, nameOf,
+  repayments, nameOf, balances,
 }: {
+  balances: TravelerBalance[]
   repayments: Repayment[]
   nameOf: (id: number) => string
   depositLabel: string
@@ -396,6 +401,7 @@ function SummaryBody({
   categoryTotals: CategoryTotal[]
 }) {
   const categoriesTotal = useMemo(() => categoryTotals.reduce((s, c) => s + c.total, 0), [categoryTotals])
+  const openSummary = useMemo(() => summarizeOpenBalances(balances), [balances])
 
   return (
     <div className="space-y-5">
@@ -412,7 +418,9 @@ function SummaryBody({
         <h2 className="text-base font-bold text-slate-800 flex items-center gap-2 mb-4">
           <ArrowRightLeft className="w-5 h-5 text-teal-600" /> التسويات المقترحة
         </h2>
-        {settlements.length === 0 ? (
+        {settlements.length === 0 && openSummary.open.length > 0 ? (
+          <OpenBalancesNotice summary={openSummary} />
+        ) : settlements.length === 0 ? (
           <p className="text-center text-slate-400 font-medium text-sm py-4">🎉 الحسابات مصفّاة</p>
         ) : (
           <div className="grid gap-2.5 sm:grid-cols-2">

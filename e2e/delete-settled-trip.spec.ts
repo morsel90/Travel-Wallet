@@ -108,3 +108,57 @@ test('الرحلة نفسها قبل التسوية تُرفض — برسالة 
   // والرحلة باقية بكل بياناتها.
   expect((await dataRoot(UNSETTLED_TRIP_ID).collection('expenses').doc('e1').get()).exists).toBe(true)
 })
+
+// 🆕 بلاغ رحلة البحرين (bhryn-snlw): «مصفّاة» على الشاشة، والحذف مرفوض.
+// دفع أحمد الإفطار 200 من جيبه، وحوّل له محمد نصيبه 100 — فسُجّل التحويل
+// **إيداعاً** لمحمد بدل قيد سداد. لا مَدين، فلا تسوية تظهر؛ لكن الصندوق فيه
+// 100 لصالح أحمد، والخادم يرفض الحذف. الواجهة يجب أن تقول ذلك، والرسالة تسمّيه.
+const RESIDUE_TRIP_ID = 'e2e-delete-residue'
+const SETTLE_AFTER_TRIP_ID = 'e2e-settle-after-completed'
+
+test('رصيد في طرف واحد (تحويل سُجّل إيداعاً) — لا «مصفّاة»، والرفض يسمّي صاحب الرصيد ومخرجه', async ({ page }) => {
+  await seedCompletedTrip(RESIDUE_TRIP_ID, false)
+  await dataRoot(RESIDUE_TRIP_ID).collection('travelers').doc('2').update({ deposited: 100 })
+
+  await page.goto(`/?trip=${RESIDUE_TRIP_ID}`)
+  await signInWithEmail(page, CREDS.email, CREDS.password)
+
+  const balances = page.locator('#settlements-section')
+  await expect(balances.getByText('لكن الحسابات لم تُصفَّ بعد')).toBeVisible()
+  await expect(balances).toContainText('أحمد 100.00')
+  await expect(balances).not.toContainText('الحسابات مصفّاة')
+
+  await openTripDetailFromHeader(page)
+  await page.getByLabel(/للتأكيد، اكتب معرّف الرحلة/).fill(RESIDUE_TRIP_ID)
+  await page.getByRole('button', { name: 'حذف الرحلة نهائياً' }).click()
+  const refusal = page.getByText(/قبل تسوية حساباتها/)
+  await expect(refusal).toContainText('أحمد له 100.00')
+  await expect(refusal).toContainText('فاخصمه من «المودَع»')
+  expect((await adminFirestore().collection('trips').doc(RESIDUE_TRIP_ID).get()).exists).toBe(true)
+})
+
+test('التسوية تُسجَّل في رحلة منتهية — ثم تُحذف الرحلة بلا إعادتها إلى «نشطة»', async ({ page }) => {
+  // كان recordSettlement يرفض كل ما ليس نشطاً، ومسار الحذف يقول «غيّرها إلى
+  // منتهية أولاً ثم سوِّ الحسابات» — الخطوة الثانية كانت مستحيلة بعد الأولى.
+  await seedCompletedTrip(SETTLE_AFTER_TRIP_ID, false)
+
+  await page.goto(`/?trip=${SETTLE_AFTER_TRIP_ID}`)
+  await signInWithEmail(page, CREDS.email, CREDS.password)
+
+  const balances = page.locator('#settlements-section')
+  await balances.getByRole('button', { name: 'تسجيل التحويل' }).click()
+  await balances.getByRole('button', { name: /تأكيد تسجيل 100\.00/ }).click()
+  await expect(balances.getByText('🎉 الحسابات مصفّاة')).toBeVisible()
+  await expect.poll(async () =>
+    (await dataRoot(SETTLE_AFTER_TRIP_ID).collection('repayments').get()).docs.filter(d => !d.data().deletedAt).length,
+  ).toBe(1)
+  expect((await adminFirestore().collection('trips').doc(SETTLE_AFTER_TRIP_ID).get()).data()?.status).toBe('completed')
+
+  await openTripDetailFromHeader(page)
+  await page.getByLabel(/للتأكيد، اكتب معرّف الرحلة/).fill(SETTLE_AFTER_TRIP_ID)
+  await Promise.all([
+    page.waitForURL(url => !url.searchParams.has('trip')),
+    page.getByRole('button', { name: 'حذف الرحلة نهائياً' }).click(),
+  ])
+  expect((await adminFirestore().collection('trips').doc(SETTLE_AFTER_TRIP_ID).get()).exists).toBe(false)
+})
