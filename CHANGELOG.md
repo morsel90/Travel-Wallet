@@ -6,6 +6,18 @@
 
 ---
 
+## آخر تحديث: 2026-12-18 (٣)
+
+### What changed on 2026-12-18 (٣) — firebase-tools 16، وJDK 25 أرضيةً للمحاكيات
+
+- **`firebase-tools` ‏15.40 ← 16.0.1** (devDependency). السبب أمني: `firebase-tools` 15 يقيّد `tar ^7.5`، والإصلاح في 8، فثغرة `tar` العالية لا تُغلق إلا هنا. `npm audit` لأدوات التطوير: **18 (1 high) ← 11 moderate**، والباقي كله `glob`/`minimatch` عبر `@sentry/vite-plugin` 5 و`vite-plugin-pwa`. شجرة الإنتاج بلا ثغرات كما كانت.
+- ⚠️ **المحاكيات تحتاج الآن JDK 25** (`MIN_SUPPORTED_JAVA_MAJOR_VERSION = 25`، كان 21). مع JDK 21 يرفض `test:rules` و`test:e2e` قبل تشغيل اختبار واحد بـ «no longer supports Java version before 25» — جُرّب فعلاً. فصار `java-version: '25'` في وظيفتَي `rules` و`e2e` في CI، وحُدّث *CLAUDE.md* و*docs/REFERENCE.md*. **محلياً:** ثبّت JDK 25 لتشغيل اختبارات القواعد وE2E (خطّاف pre-push لا يحتاجه: lint والأنواع والوحدات فقط). النشر لا يحتاج Java.
+- **ومحاكي Firestore صار 1.23.0** (يُنزَّل تلقائياً عند أول تشغيل).
+- بقية التغييرات الكاسرة في 16 لا تمسّ المشروع: مفاتيح `firebase`/`rules` العلوية في `firebase.json` (لا نستعملها)، دوال Dart، `emulators.apphosting`، وخيار Extensions في `firebase init`. ولا ذكر لتغيير في نشر الدوال (v2 onCall) ولا القواعد.
+- **التحقق (Node 24، JDK 25):** lint · typecheck ×3 · ‏906 اختبار وحدة · ‏166 اختبار قواعد · E2E ‏**47 من 48** (`critical-flow` يفشل بالمثل على `main` لسبب في بيئة الفحص) · build.
+
+---
+
 ## آخر تحديث: 2026-12-18 (٢)
 
 ### What changed on 2026-12-18 (٢) — تحديثات التبعيات داخل النطاقات
