@@ -55,11 +55,15 @@ test('تسجيل التحويل يُصفّي الرصيدَين ويبقى بع�
   await settlementsPanel.getByRole('button', { name: /تأكيد تسجيل 100\.00/ }).click()
 
   // التسوية تختفي لأن الرصيدَين صارا صحيحَين — لا لأن أحداً أشّر عليها.
-  await expect(settlementsPanel).toContainText('الحسابات مصفّاة')
+  // 🆕 ولا «مصفّاة»: منى ما زال لها 300 في الصندوق (أودعت 600 ونصيبها 200
+  // واستلمت 100). لا تحويل بين المسافرين يُسجَّل، لكن الحسابات لم تُصفَّ —
+  // والخادم يرفض حذف رحلة كهذه. انظر utils/openBalances.ts.
+  await expect(settlementsPanel.getByRole('button', { name: 'تسجيل التحويل' })).toHaveCount(0)
+  await expect(settlementsPanel).toContainText('لصالح: منى 300.00')
 
   // ── وبعد إعادة التحميل: نفس الأرقام، من الخادم لا من حالة الصفحة ─────────
   await page.reload()
-  await expect(page.locator('#settlements-section')).toContainText('الحسابات مصفّاة')
+  await expect(page.locator('#settlements-section')).toContainText('لصالح: منى 300.00')
 
   // فيصل: أودع 100 وسدّد 100، ونصيبه 200 → صفر. منى: أودعت 600 واستلمت 100، ونصيبها 200 → 300.
   // 🆕 «المودَع» نفسه لم يتغيّر لأيٍّ منهما — السداد قيدٌ مستقل (repayments/).

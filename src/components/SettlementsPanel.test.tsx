@@ -80,3 +80,28 @@ describe('SettlementsPanel — تسجيل التحويل', () => {
     expect(idle).toBeEnabled()
   })
 })
+
+// 🆕 بلاغ رحلة البحرين: «مصفّاة» كانت تُبنى على غياب التسويات وحده، ورصيدٌ في
+// طرف واحد (مال باقٍ في الصندوق) لا يُنتج تسوية. انظر utils/openBalances.ts.
+describe('SettlementsPanel — «مصفّاة» من الأرصدة لا من غياب التسويات', () => {
+  const bal = (id: number, shortName: string, remaining: number) =>
+    ({ id, name: shortName, shortName, deposited: 0, totalExpenses: 0, remaining })
+
+  it('رصيد في طرف واحد: تنبيه يسمّي المبلغ وصاحبه، لا «مصفّاة»', () => {
+    render(<SettlementsPanel {...baseProps} settlements={[]} balances={[bal(1, 'محمد', 87), bal(2, 'الدبيخي', 0)]} />)
+
+    expect(screen.queryByText(/الحسابات مصفّاة/)).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('لصالح: محمد 87.00 ﷼')
+    expect(screen.getByRole('status')).toHaveTextContent('فاخصمه من «المودَع»')
+  })
+
+  it('صندوق صُرف منه أكثر مما أُودع: التنبيه يطلب الإيداع الناقص', () => {
+    render(<SettlementsPanel {...baseProps} settlements={[]} balances={[bal(1, 'أ', -50), bal(2, 'ب', -50)]} />)
+    expect(screen.getByRole('status')).toHaveTextContent('أضف الإيداع الناقص')
+  })
+
+  it('كل الأرصدة صفر: «مصفّاة»', () => {
+    render(<SettlementsPanel {...baseProps} settlements={[]} balances={[bal(1, 'أ', 0.004), bal(2, 'ب', -0.004)]} />)
+    expect(screen.getByText(/الحسابات مصفّاة/)).toBeInTheDocument()
+  })
+})

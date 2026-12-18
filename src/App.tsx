@@ -296,6 +296,7 @@ export default function App() {
                   recordingKey={ledger.recordingSettlementKey}
                   repayments={ledger.activeRepayments}
                   onDeleteRepayment={ledger.onDeleteRepayment}
+                  balances={ledger.balances}
                 />
 
                 {/* 🆕 تفاصيل حساب المنظّم مباشرة تحت «الأرصدة» لا في عمود جانبي
