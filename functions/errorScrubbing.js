@@ -31,4 +31,25 @@ function scrubServerEvent(event) {
   return event;
 }
 
-module.exports = { scrubServerEvent };
+/**
+ * 🆕 Sentry 11: بديل `sendDefaultPii: false`، والافتراضي فيه جمع كل فئة — ومنها
+ * `stackFrameVariables`: قيم المتغيّرات المحلية في إطارات المكدّس، أي بيانات
+ * الرحلة نفسها لحظة الخطأ. مطابق لـ SENTRY_DATA_COLLECTION في
+ * src/utils/errorScrubbing.ts (يُثبته errorScrubbing.test.ts هناك)، وتعليلها كاملاً هناك.
+ */
+const SERVER_DATA_COLLECTION = {
+  userInfo: false,
+  cookies: false,
+  httpHeaders: { request: false, response: false },
+  httpBodies: [],
+  urlQueryParams: false,
+  graphQL: { document: false, variables: false },
+  genAI: { inputs: false, outputs: false },
+  mcp: { inputs: false, outputs: false },
+  databaseQueryData: false,
+  queues: false,
+  stackFrameVariables: false,
+  frameContextLines: 5,
+};
+
+module.exports = { scrubServerEvent, SERVER_DATA_COLLECTION };

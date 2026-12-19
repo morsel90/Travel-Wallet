@@ -19,7 +19,7 @@ const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { getAuth } = require('firebase-admin/auth');
 const crypto = require('crypto');
 const Sentry = require('@sentry/google-cloud-serverless');
-const { scrubServerEvent } = require('./errorScrubbing');
+const { scrubServerEvent, SERVER_DATA_COLLECTION } = require('./errorScrubbing');
 
 admin.initializeApp();
 
@@ -40,7 +40,8 @@ function initSentryOnce() {
   Sentry.init({
     dsn,
     environment: process.env.GCLOUD_PROJECT === 'travelapp-87206' ? 'production' : 'staging',
-    sendDefaultPii: false,
+    // 🆕 Sentry 11 أزال sendDefaultPii وجعل الجمع مفعّلاً افتراضياً — انظر errorScrubbing.js.
+    dataCollection: SERVER_DATA_COLLECTION,
     tracesSampleRate: 0,
     beforeSend: scrubServerEvent,
   });

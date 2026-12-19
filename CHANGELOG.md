@@ -6,6 +6,20 @@
 
 ---
 
+## آخر تحديث: 2026-12-19
+
+### What changed on 2026-12-19 — Sentry 11 (الواجهة والدوال وإضافة Vite)، بلا أن يتّسع ما يُجمع
+
+- **`@sentry/react` 10.78 ← 11.28، `@sentry/google-cloud-serverless` 10.78 ← 11.28، `@sentry/vite-plugin` 5.4 ← 11.28** (الإضافات انتقلت إلى مستودع الـSDK نفسه وقفزت إلى رقمه). `npm audit` لأدوات التطوير: 11 ← **9 moderate** (الباقي عبر `firebase-tools` و`vite-plugin-pwa`). الإنتاج بلا ثغرات.
+- 🔒 **`sendDefaultPii` أُزيل، وبديله `dataCollection` افتراضيّه «اجمع كل شيء»:** `userInfo`، الكوكيز، الترويسات، أجسام الطلبات، معاملات الرابط — وعلى الخادم **قيم المتغيّرات المحلية** في إطارات المكدّس (`stackFrameVariables`، وتكامل `LocalVariablesAsync` مفعّل افتراضياً). صار لكل SDK سياسة صريحة كل فئاتها مطفأة: `SENTRY_DATA_COLLECTION` في `src/utils/errorScrubbing.ts` (بـ`satisfies ExhaustiveDataCollection`: فئة جديدة في تحديث قادم تُفشل فحص الأنواع حتى تُقرَّر) و`SERVER_DATA_COLLECTION` في `functions/errorScrubbing.js`. اختباران جديدان: كل فئة مطفأة، والنسختان متطابقتان. السبب في [docs/DECISIONS.md](docs/DECISIONS.md).
+- 🔒 **خرائط المصدر:** `filesToDeleteAfterUpload` صار مهجوراً، و⚠️ في 11 تبقى الخرائط التي نفعّلها نحن (`sourcemap: hasSentryToken`) في `dist/` ما لم يُضبط `delete`. صار `sourcemaps: { delete: true }`: يحذفها كلها ويحوّلها إلى خفية **حتى لو فشل الرفع** (جُرّب ببناء بتوكن وهمي ورفع فاشل: لا خريطة للتطبيق في `dist/`). تبقى خريطتا `sw.js` و`workbox` من `vite-plugin-pwa` — **كما على `main` بـSentry 5 تماماً**، وليستا كود التطبيق.
+- **`@sentry/cli` لم يعد في الشجرة** (الإضافة صارت تستعمل حزمة `sentry` بلا سكربت تثبيت)، فحُذف من `allowScripts`.
+- لا تغيير في نقاط الاستدعاء: `captureException`/`captureMessage`/`getClient`/`flush` والنوعان `ErrorEvent`/`Breadcrumb` كما هي. سلوكان افتراضيان جديدان مقبولان: `attachStacktrace` صار `true` (لـ`captureMessage` مكدّس اصطناعي)، والجلسة بخطأ غير ملتقَط تُسجَّل `unhandled` لا `crashed`.
+- ⚠️ **يحتاج نشر الدوال:** `npx firebase deploy --only functions`. والواجهة ينشرها Vercel.
+- **التحقق (Node 24، JDK 25):** lint · typecheck ×3 · ‏908 اختبار وحدة · ‏166 اختبار قواعد · E2E ‏**47 من 48** (`critical-flow` يفشل بالمثل على `main` لسبب في بيئة الفحص) · build (بلا توكن، وبتوكن وهمي).
+
+---
+
 ## آخر تحديث: 2026-12-18 (٣)
 
 ### What changed on 2026-12-18 (٣) — firebase-tools 16، وJDK 25 أرضيةً للمحاكيات
