@@ -116,7 +116,10 @@ export default defineConfig(({ mode }) => {
         project: pick('SENTRY_PROJECT'),
         authToken: pick('SENTRY_AUTH_TOKEN'),
         disable: !hasSentryToken,
-        sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
+        // 🆕 Sentry 11: `filesToDeleteAfterUpload` صار مهجوراً، و⚠️ بلا `delete`
+        // تبقى الخرائط التي فعّلناها نحن (sourcemap أعلاه) في dist/ وتُنشر.
+        // `delete: true` يحذفها كلها — حتى لو فشل الرفع.
+        sourcemaps: { delete: true },
       }),
     ],
   };

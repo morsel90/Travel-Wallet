@@ -1,4 +1,34 @@
-import type { ErrorEvent, Breadcrumb } from '@sentry/react'
+import type { ErrorEvent, Breadcrumb, ExhaustiveDataCollection } from '@sentry/react'
+
+/**
+ * 🆕 ما يجمعه Sentry تلقائياً — **لا شيء** من بيانات المستخدم.
+ *
+ * ⚠️ Sentry 11 أزال `sendDefaultPii` وجعل الجمع **مفعّلاً افتراضياً** لكل فئة:
+ * `userInfo` والكوكيز والترويسات وأجسام الطلبات ومعاملات الرابط — وعلى الخادم
+ * قيم المتغيّرات المحلية في إطارات المكدّس (`stackFrameVariables`)، أي IBAN
+ * أو اسم أو وصف مصروف كان في متغيّر لحظة الخطأ. فكتابة `sendDefaultPii: false`
+ * لم تعد تكفي، وحذفها وحده يفتح كل شيء.
+ *
+ * `satisfies ExhaustiveDataCollection` يُفشل فحص الأنواع حين يضيف تحديثٌ لـ
+ * Sentry فئةً جديدة — فتُقرَّر هنا قبل أن تُجمَع، لا تُكتشف بعد تسرّبها.
+ * `frameContextLines` أسطر من **الكود** حول موضع الخطأ، لا بيانات.
+ *
+ * النسخة الخادمية في functions/errorScrubbing.js، والاختبار يُثبت تطابقهما.
+ */
+export const SENTRY_DATA_COLLECTION = {
+  userInfo: false,
+  cookies: false,
+  httpHeaders: { request: false, response: false },
+  httpBodies: [],
+  urlQueryParams: false,
+  graphQL: { document: false, variables: false },
+  genAI: { inputs: false, outputs: false },
+  mcp: { inputs: false, outputs: false },
+  databaseQueryData: false,
+  queues: false,
+  stackFrameVariables: false,
+  frameContextLines: 5,
+} satisfies ExhaustiveDataCollection
 
 // تنقية أحداث Sentry من البيانات الحساسة (IBAN، البريد، الأسماء، وصف المصروف) —
 // حزام أمان فوق `sendDefaultPii: false`.
