@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { applyDepositMode, replayDepositLogs, INITIAL_DEPOSIT_REASON } from './deposits'
 import type { DepositLogEntry, DepositMode } from '../types'
 
@@ -38,8 +38,8 @@ describe('applyDepositMode', () => {
     expect(applyDepositMode(NaN, 'add', 100)).toBe(100)
   })
 
-  it('لا يُنتج قيمة غير منتهية مهما كان المدخل', () => {
-    fc.assert(
+  it('لا يُنتج قيمة غير منتهية مهما كان المدخل', async () => {
+    await fc.assert(
       fc.property(
         fc.oneof(money(0, 1_000_000), fc.constantFrom(NaN, Infinity, -Infinity)),
         fc.constantFrom<DepositMode>('add', 'subtract', 'set'),
@@ -86,8 +86,8 @@ const mkLog = (
 })
 
 describe('الاتساق المحاسبي — الرصيد = مجموع الحركات الموثّقة', () => {
-  it('أي سلسلة عمليات: إعادة تشغيل السجلّ تُنتج الرصيد النهائي نفسه', () => {
-    fc.assert(
+  it('أي سلسلة عمليات: إعادة تشغيل السجلّ تُنتج الرصيد النهائي نفسه', async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.record({

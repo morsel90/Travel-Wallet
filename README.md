@@ -21,8 +21,8 @@ React 19 · TypeScript 5.9 · Vite 8 (Rolldown) · Tailwind CSS 4 · Firebase 13
 
 ## المتطلبات
 
-Node.js **24.12 أو أحدث** (أو 26+)، و npm. الأرضية يفرضها `firebase` 13
-(كل حزم `@firebase/*` تعلن `node >=24.12.0`)، ونفس النسخة (24) يستعملها CI
+Node.js **24.15 أو أحدث** (أو 26+)، و npm. الأرضية يفرضها `jsdom` 31 (`^24.15.0`، لاختبارات
+الوحدات) فوق `firebase` 13 (`@firebase/*` تعلن `node >=24.12.0`)، ونفس النسخة (24) يستعملها CI
 ودوال Firebase السحابية.
 
 **أرضية المتصفح: Safari 16.4+ / Chrome 111+ / Firefox 128+** — أي **iOS 16.4
