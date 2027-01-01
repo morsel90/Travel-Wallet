@@ -66,7 +66,7 @@
 | Backend | Firebase Auth + Firestore | ^13.5.0 (🆕 needs Node 24.12+; the project floor is 24.15 — jsdom 31) |
 | Offline | Firestore `persistentLocalCache` | — |
 | Cloud Functions | Firebase v2 onCall (Node 24) | — |
-| PWA | vite-plugin-pwa (generateSW) | ^1.3.0 |
+| PWA | vite-plugin-pwa (generateSW) | ^2.0.0 |
 | Testing (unit) | Vitest + React Testing Library | ^5.0.0 |
 | Testing (rules) | @firebase/rules-unit-testing + Firestore emulator | ^6.0.0 |
 | Testing (E2E) | Playwright (chromium) + Auth/Firestore/Functions emulators | ^1.63.0 |
