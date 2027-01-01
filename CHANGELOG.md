@@ -8,6 +8,13 @@
 
 ## آخر تحديث: 2027-01-01
 
+### What changed on 2027-01-01 — إصلاح الثغرات: `npm audit fix` و Sentry 11.30
+
+- **`npm audit fix` (بلا `--force`) في الجذر و`functions/`:** الجذر من 12 (1 عالية، 10 متوسطة، 1 منخفضة) إلى **9 متوسطة**. أُغلقت العالية `ws` 8.23.3 ← 8.23.4 (حجب خدمة؛ عبر `firebase-tools` وStorybook) و`tar` 8.1.9 ← 8.2.4. الدوال من 6 إلى **4 متوسطة**. كلها في أدوات التطوير إلا ما يلي.
+- **المتبقّي في الدوال (4 متوسطة، `glob`/`minimatch`):** تأتي من `@sentry/node` 11 نفسه (`@sentry/bundler-plugins` ← `glob`)، واقتراح `npm audit` الرجوع إلى Sentry 10 — مرفوض. الاستغلال يحتاج أنماط بحث يتحكّم فيها مهاجم، ولا شيء من ذلك في دوالنا. ننتظر patch من Sentry.
+- 🔴 **Sentry 11.28 ← 11.30 أضاف مفتاحاً جديداً في `dataCollection`: `hostName`، وافتراضيه `true`** (يرسل اسم جهاز الخادم `server_name`). لو اكتفينا بـ`npm audit fix` لبدأت الدوال ترسله بصمت، خلافاً لسياسة «كل شيء مطفأ صراحةً». فرُفعت نطاقات Sentry الثلاثة إلى `^11.30.0` (الواجهة والدوال و`vite-plugin`) — وعندها أفشل `satisfies ExhaustiveDataCollection` فحص الأنواع بـ«Property 'hostName' is missing»، أي أن الحارس عمل كما صُمّم — وأُضيف `hostName: false` إلى `SENTRY_DATA_COLLECTION` و`SERVER_DATA_COLLECTION`.
+- **يلزم نشر الدوال** (`@sentry/*` في الدوال تغيّرت).
+
 ### What changed on 2027-01-01 — أدوات الاختبار: fast-check 5، jsdom 31، jest-dom 8
 
 - **`fast-check` 3.23 ← 5.0.1، `jsdom` 29.1 ← 31.3، `@testing-library/jest-dom` 7.0 ← 8.0** (devDependencies فقط — لا شيء يصل إلى المستخدم).

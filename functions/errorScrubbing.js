@@ -48,6 +48,7 @@ const SERVER_DATA_COLLECTION = {
   mcp: { inputs: false, outputs: false },
   databaseQueryData: false,
   queues: false,
+  hostName: false,
   stackFrameVariables: false,
   frameContextLines: 5,
 };

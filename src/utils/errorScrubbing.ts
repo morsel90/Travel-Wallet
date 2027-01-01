@@ -26,6 +26,7 @@ export const SENTRY_DATA_COLLECTION = {
   mcp: { inputs: false, outputs: false },
   databaseQueryData: false,
   queues: false,
+  hostName: false, // 🆕 Sentry 11.30 — افتراضيه true: اسم جهاز الخادم
   stackFrameVariables: false,
   frameContextLines: 5,
 } satisfies ExhaustiveDataCollection
