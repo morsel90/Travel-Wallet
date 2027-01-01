@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import {
   splitEven,
   splitByShares,
@@ -145,8 +145,8 @@ const RUNS = { numRuns: 500 }
 // يدين به المشاركون لا يساوي ما دُفع فعلاً — أي أن الدفتر لا يتوازن من أول خطوة.
 
 describe('قاعدة ١ — مجموع الحصص يساوي مبلغ المصروف', () => {
-  it('splitEven يحفظ المبلغ مهما كان عدد المشاركين', () => {
-    fc.assert(
+  it('splitEven يحفظ المبلغ مهما كان عدد المشاركين', async () => {
+    await fc.assert(
       fc.property(money(1, 500_000), fc.integer({ min: 1, max: 30 }), (total, n) => {
         expect(halalas(sum(splitEven(total, n)))).toBe(halalas(total))
       }),
@@ -154,8 +154,8 @@ describe('قاعدة ١ — مجموع الحصص يساوي مبلغ المصر
     )
   })
 
-  it('splitByShares يحفظ المبلغ بأوزان صحيحة أو كسرية', () => {
-    fc.assert(
+  it('splitByShares يحفظ المبلغ بأوزان صحيحة أو كسرية', async () => {
+    await fc.assert(
       fc.property(
         money(1, 500_000),
         fc.array(fc.integer({ min: 1, max: 10_000 }), { minLength: 1, maxLength: 12 }),
@@ -169,8 +169,8 @@ describe('قاعدة ١ — مجموع الحصص يساوي مبلغ المصر
     )
   })
 
-  it('splitByShares يطابق splitEven عند غياب الأوزان أو بطلانها جميعاً', () => {
-    fc.assert(
+  it('splitByShares يطابق splitEven عند غياب الأوزان أو بطلانها جميعاً', async () => {
+    await fc.assert(
       fc.property(money(1, 500_000), fc.integer({ min: 1, max: 12 }), (total, n) => {
         const ids = Array.from({ length: n }, (_, i) => i + 1)
         // وزن ٠ أو سالب يُعامَل كوزن ١ (انظر splitByShares) — فالنتيجة قسمة متساوية
@@ -182,8 +182,8 @@ describe('قاعدة ١ — مجموع الحصص يساوي مبلغ المصر
     )
   })
 
-  it('لا حصة سالبة عندما يكون المبلغ موجباً', () => {
-    fc.assert(
+  it('لا حصة سالبة عندما يكون المبلغ موجباً', async () => {
+    await fc.assert(
       fc.property(
         money(1, 500_000),
         fc.array(fc.integer({ min: 1, max: 10_000 }), { minLength: 1, maxLength: 12 }),
@@ -199,9 +199,9 @@ describe('قاعدة ١ — مجموع الحصص يساوي مبلغ المصر
     )
   })
 
-  it('فرق الحصص في القسمة المتساوية لا يتجاوز هللة واحدة', () => {
+  it('فرق الحصص في القسمة المتساوية لا يتجاوز هللة واحدة', async () => {
     // يمنع انحيازاً صامتاً في توزيع الباقي: لو تراكم الباقي على شخص واحد لظهر هنا.
-    fc.assert(
+    await fc.assert(
       fc.property(money(1, 500_000), fc.integer({ min: 1, max: 30 }), (total, n) => {
         const shares = splitEven(total, n)
         expect(halalas(Math.max(...shares) - Math.min(...shares))).toBeLessThanOrEqual(1)
@@ -217,10 +217,10 @@ describe('قاعدة ١ — مجموع الحصص يساوي مبلغ المصر
 // تطبيق تقسيم مصاريف، لأنه لا يرمي خطأً ولا يُلاحَظ حتى تُنازَع تسوية.
 
 describe('قاعدة ٢ — حفظ المال في الأرصدة', () => {
-  it('remaining = deposited + ما دُفع من الجيب − totalExpenses لكل مسافر', () => {
+  it('remaining = deposited + ما دُفع من الجيب − totalExpenses لكل مسافر', async () => {
     // 🆕 بعد ميزة "دفعها فلان": مصروف بـ paidBy = هذا المسافر يُقيَّد كاملاً
     // لحسابه (انظر calculateBalances) قبل خصم نصيبه ضمن totalExpenses كالمعتاد.
-    fc.assert(
+    await fc.assert(
       fc.property(bookArb, ({ travelers, expenses }) => {
         const balances = calculateBalances(travelers, expenses)
         for (const b of balances) {
@@ -234,8 +234,8 @@ describe('قاعدة ٢ — حفظ المال في الأرصدة', () => {
     )
   })
 
-  it('مجموع ما نُسب للمسافرين = مجموع المصاريف (لا مال يُخلق أو يُفقد)', () => {
-    fc.assert(
+  it('مجموع ما نُسب للمسافرين = مجموع المصاريف (لا مال يُخلق أو يُفقد)', async () => {
+    await fc.assert(
       fc.property(bookArb, ({ travelers, expenses }) => {
         const balances = calculateBalances(travelers, expenses)
         const attributed = halalas(sum(balances.map(b => b.totalExpenses)))
@@ -246,14 +246,14 @@ describe('قاعدة ٢ — حفظ المال في الأرصدة', () => {
     )
   })
 
-  it('معادلة الدفتر: مجموع الأرصدة = مجموع الإيداعات − مجموع مصاريف الصندوق فقط', () => {
+  it('معادلة الدفتر: مجموع الأرصدة = مجموع الإيداعات − مجموع مصاريف الصندوق فقط', async () => {
     // 🆕 مصروف مدفوع من جيب مسافر (paidBy رقم) لا يُغيّر هذا المجموع: الائتمان
     // المضاف لرصيد الدافع (المبلغ كاملاً) يُعادل تماماً ما يُخصَم من نصيب كل
     // المشاركين (شاملاً هو نفسه إن كان منهم) — لأن مجموع الحصص يساوي المبلغ
     // بالضبط (قاعدة ١). فالمصاريف من الجيب تصفّر أثرها الصافي على مجموع كل
     // الأرصدة، ويبقى الأثر الحقيقي على المجموع محصوراً في مصاريف الصندوق
     // المشترك ('fund' أو الحقل غائب).
-    fc.assert(
+    await fc.assert(
       fc.property(bookArb, ({ travelers, expenses }) => {
         const balances = calculateBalances(travelers, expenses)
         const totalRemaining = halalas(sum(balances.map(b => b.remaining)))
@@ -267,8 +267,8 @@ describe('قاعدة ٢ — حفظ المال في الأرصدة', () => {
     )
   })
 
-  it('لا مسافر يتحمّل حصة سالبة', () => {
-    fc.assert(
+  it('لا مسافر يتحمّل حصة سالبة', async () => {
+    await fc.assert(
       fc.property(bookArb, ({ travelers, expenses }) => {
         for (const b of calculateBalances(travelers, expenses)) {
           expect(b.totalExpenses).toBeGreaterThanOrEqual(0)
@@ -278,8 +278,8 @@ describe('قاعدة ٢ — حفظ المال في الأرصدة', () => {
     )
   })
 
-  it('الحساب لا يعدّل مدخلاته (نقاء الدالة)', () => {
-    fc.assert(
+  it('الحساب لا يعدّل مدخلاته (نقاء الدالة)', async () => {
+    await fc.assert(
       fc.property(bookArb, ({ travelers, expenses }) => {
         const before = JSON.stringify({ travelers, expenses })
         calculateBalances(travelers, expenses)
@@ -317,8 +317,8 @@ describe('قاعدة ٣ — التسويات تطابق الدين المستح�
   const creditOf = (bs: TravelerBalance[]) =>
     sum(bs.filter(b => b.remaining > 0.01).map(b => b.remaining))
 
-  it('مجموع التسويات = min(الدين, الائتمان)', () => {
-    fc.assert(
+  it('مجموع التسويات = min(الدين, الائتمان)', async () => {
+    await fc.assert(
       fc.property(balancesArb, balances => {
         const settlements = calculateSettlements(balances)
         const expected = Math.min(debtOf(balances), creditOf(balances))
@@ -329,8 +329,8 @@ describe('قاعدة ٣ — التسويات تطابق الدين المستح�
     )
   })
 
-  it('عند توازن الدفتر تماماً، يُسدَّد الدين بالكامل', () => {
-    fc.assert(
+  it('عند توازن الدفتر تماماً، يُسدَّد الدين بالكامل', async () => {
+    await fc.assert(
       fc.property(balancesArb, raw => {
         fc.pre(raw.length >= 2)
         // إزاحة الأرصدة حتى يصبح مجموعها صفراً — حالة «الصندوق متوازن»
@@ -346,8 +346,8 @@ describe('قاعدة ٣ — التسويات تطابق الدين المستح�
     )
   })
 
-  it('لا أحد يدفع لنفسه', () => {
-    fc.assert(
+  it('لا أحد يدفع لنفسه', async () => {
+    await fc.assert(
       fc.property(balancesArb, balances => {
         for (const s of calculateSettlements(balances)) {
           expect(s.fromId).not.toBe(s.toId)
@@ -357,8 +357,8 @@ describe('قاعدة ٣ — التسويات تطابق الدين المستح�
     )
   })
 
-  it('كل تحويل بمبلغ موجب فعلي (لا تحويلات بقيمة صفر)', () => {
-    fc.assert(
+  it('كل تحويل بمبلغ موجب فعلي (لا تحويلات بقيمة صفر)', async () => {
+    await fc.assert(
       fc.property(balancesArb, balances => {
         for (const s of calculateSettlements(balances)) {
           expect(s.amount).toBeGreaterThan(0)
@@ -368,9 +368,9 @@ describe('قاعدة ٣ — التسويات تطابق الدين المستح�
     )
   })
 
-  it('عدد التحويلات لا يتجاوز n−1', () => {
+  it('عدد التحويلات لا يتجاوز n−1', async () => {
     // حدّ الخوارزمية الجشعة: كل دورة تُصفّر طرفاً واحداً على الأقل.
-    fc.assert(
+    await fc.assert(
       fc.property(balancesArb, balances => {
         expect(calculateSettlements(balances).length).toBeLessThanOrEqual(
           Math.max(0, balances.length - 1),
@@ -380,8 +380,8 @@ describe('قاعدة ٣ — التسويات تطابق الدين المستح�
     )
   })
 
-  it('لا يدفع مدين أكثر مما عليه، ولا يقبض دائن أكثر مما له', () => {
-    fc.assert(
+  it('لا يدفع مدين أكثر مما عليه، ولا يقبض دائن أكثر مما له', async () => {
+    await fc.assert(
       fc.property(balancesArb, balances => {
         const settlements = calculateSettlements(balances)
         for (const b of balances) {
@@ -395,8 +395,8 @@ describe('قاعدة ٣ — التسويات تطابق الدين المستح�
     )
   })
 
-  it('من رصيده صفر لا يظهر في التسويات (تبسيط الديون)', () => {
-    fc.assert(
+  it('من رصيده صفر لا يظهر في التسويات (تبسيط الديون)', async () => {
+    await fc.assert(
       fc.property(balancesArb, balances => {
         const settled = calculateSettlements(balances)
         const zeroIds = balances.filter(b => Math.abs(b.remaining) <= 0.01).map(b => b.id)
@@ -439,8 +439,8 @@ describe('قاعدة ٣ — التسويات تطابق الدين المستح�
 // حين يوجد حارس على أحد مساري نفس العملية، ابحث عن المسار الآخر.
 
 describe('قاعدة ٤ — لا قيم غير منتهية (ما يصمد اليوم)', () => {
-  it('وزن NaN أو سالب أو صفر يُعامَل كوزن ١ ولا يُنتج قيمة غير منتهية', () => {
-    fc.assert(
+  it('وزن NaN أو سالب أو صفر يُعامَل كوزن ١ ولا يُنتج قيمة غير منتهية', async () => {
+    await fc.assert(
       fc.property(
         money(1, 500_000),
         fc.array(fc.oneof(fc.constant(NaN), fc.constant(-5), fc.constant(0), fc.integer({ min: 1, max: 100 })), {
@@ -477,8 +477,8 @@ describe('قاعدة ٤ — لا قيم غير منتهية (ما يصمد ال�
     expect(balances[0].remaining).toBe(100)
   })
 
-  it('كل مخرجات الدفتر السليم منتهية', () => {
-    fc.assert(
+  it('كل مخرجات الدفتر السليم منتهية', async () => {
+    await fc.assert(
       fc.property(bookArb, ({ travelers, expenses }) => {
         const balances = calculateBalances(travelers, expenses)
         for (const b of balances) {
@@ -500,8 +500,8 @@ describe('قاعدة ٤ — القيم غير المنتهية محجوزة عن
   // يمرّ على كل مصروف في كل عرض، فالرمي يُسقط الشجرة إلى ErrorBoundary بسبب
   // مستند واحد. الشرح الكامل في تعليق splitEven.
 
-  it('splitEven لا يُنتج قيمة غير منتهية مهما كان المبلغ', () => {
-    fc.assert(
+  it('splitEven لا يُنتج قيمة غير منتهية مهما كان المبلغ', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(NaN, Infinity, -Infinity),
         fc.integer({ min: 1, max: 20 }),
@@ -515,8 +515,8 @@ describe('قاعدة ٤ — القيم غير المنتهية محجوزة عن
     )
   })
 
-  it('splitByShares لا يُنتج قيمة غير منتهية مهما كان المبلغ', () => {
-    fc.assert(
+  it('splitByShares لا يُنتج قيمة غير منتهية مهما كان المبلغ', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(NaN, Infinity, -Infinity),
         fc.integer({ min: 1, max: 20 }),
@@ -550,8 +550,8 @@ describe('قاعدة ٤ — القيم غير المنتهية محجوزة عن
     expect(halalas(sum(result))).toBe(halalas(100))
   })
 
-  it('مصروف واحد بمبلغ غير منتهٍ لا يُفسد بقية الدفتر', () => {
-    fc.assert(
+  it('مصروف واحد بمبلغ غير منتهٍ لا يُفسد بقية الدفتر', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(NaN, Infinity, -Infinity),
         money(1, 100_000),
@@ -581,8 +581,8 @@ describe('قاعدة ٤ — القيم غير المنتهية محجوزة عن
   // تُختبر قط على هذا المدخل. تحصين المصاريف وحدها لا يغطّي الطرف الآخر من
   // معادلة الدفتر — والدرس أن الحارس لا يُقاس بعدد الدوال التي يغطّيها بل
   // بعدد **المداخل** التي تصل إليها.
-  it('رصيد مُودَع غير منتهٍ لا يُفسد الأرصدة ولا التسويات', () => {
-    fc.assert(
+  it('رصيد مُودَع غير منتهٍ لا يُفسد الأرصدة ولا التسويات', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(NaN, Infinity, -Infinity),
         money(1, 100_000),
@@ -614,10 +614,10 @@ describe('قاعدة ٤ — القيم غير المنتهية محجوزة عن
     )
   })
 
-  it('مصروف بمبلغ غير منتهٍ مدفوع من جيب مسافر لا يُفسد رصيد الدافع', () => {
+  it('مصروف بمبلغ غير منتهٍ مدفوع من جيب مسافر لا يُفسد رصيد الدافع', async () => {
     // 🆕 نفس حراسة splitEven (انظر تعليقها) مطبَّقة على مسار الائتمان الجديد —
     // Number.isFinite(exp.amount) في calculateBalances قبل إضافته لرصيد الدافع.
-    fc.assert(
+    await fc.assert(
       fc.property(fc.constantFrom(NaN, Infinity, -Infinity), poison => {
         const travelers = [mkTraveler(1, 1000), mkTraveler(2, 1000)]
         const balances = calculateBalances(travelers, [
@@ -682,8 +682,8 @@ const bookWithRepaymentsArb = bookArb.chain(book => {
 })
 
 describe('قاعدة ٧ — السداد ينقل الرصيد ولا يُنشئه', () => {
-  it('مجموع الأرصدة لا يتغيّر بأي عدد من قيود السداد', () => {
-    fc.assert(
+  it('مجموع الأرصدة لا يتغيّر بأي عدد من قيود السداد', async () => {
+    await fc.assert(
       fc.property(bookWithRepaymentsArb, ({ travelers, expenses, repayments }) => {
         const without = calculateBalances(travelers, expenses)
         const withR = calculateBalances(travelers, expenses, repayments)
@@ -693,8 +693,8 @@ describe('قاعدة ٧ — السداد ينقل الرصيد ولا يُنشئ
     )
   })
 
-  it('كل مسافر يتحرّك بصافي ما سدّده ناقص ما استلمه — بالهللة', () => {
-    fc.assert(
+  it('كل مسافر يتحرّك بصافي ما سدّده ناقص ما استلمه — بالهللة', async () => {
+    await fc.assert(
       fc.property(bookWithRepaymentsArb, ({ travelers, expenses, repayments }) => {
         const without = calculateBalances(travelers, expenses)
         const withR = calculateBalances(travelers, expenses, repayments)
@@ -709,10 +709,10 @@ describe('قاعدة ٧ — السداد ينقل الرصيد ولا يُنشئ
     )
   })
 
-  it('السداد لا يمسّ «المودَع» ولا «نصيبه من المصاريف»', () => {
+  it('السداد لا يمسّ «المودَع» ولا «نصيبه من المصاريف»', async () => {
     // ⚠️ هذا بالضبط ما انكسر حين كان السداد يُكتب إيداعاً (Bh26: مودَعٌ ‎-170.5)،
     // وما يعتمد عليه cycleShareBalances في الرحلة الطويلة (نصيب الدورة).
-    fc.assert(
+    await fc.assert(
       fc.property(bookWithRepaymentsArb, ({ travelers, expenses, repayments }) => {
         const without = calculateBalances(travelers, expenses)
         const withR = calculateBalances(travelers, expenses, repayments)

@@ -63,7 +63,7 @@
 | Icons | Lucide React | ^1.44.0 |
 | Animations | Motion (سابقاً Framer Motion) | ^13.2.0 |
 | Virtual List | React Virtuoso | ^4.18.10 |
-| Backend | Firebase Auth + Firestore | ^13.5.0 (🆕 needs Node 24.12+) |
+| Backend | Firebase Auth + Firestore | ^13.5.0 (🆕 needs Node 24.12+; the project floor is 24.15 — jsdom 31) |
 | Offline | Firestore `persistentLocalCache` | — |
 | Cloud Functions | Firebase v2 onCall (Node 24) | — |
 | PWA | vite-plugin-pwa (generateSW) | ^1.3.0 |
@@ -142,7 +142,7 @@
 ## Development Setup
 
 ```bash
-# Prerequisites: Node.js v24.12+ (أو 26+ — يفرضها firebase 13)، Firebase CLI، Vercel CLI
+# Prerequisites: Node.js v24.15+ (أو 26+ — يفرضها jsdom 31 فوق firebase 13)، Firebase CLI، Vercel CLI
 
 # 1. Install dependencies
 npm install

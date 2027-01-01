@@ -6,6 +6,20 @@
 
 ---
 
+## آخر تحديث: 2027-01-01
+
+### What changed on 2027-01-01 — أدوات الاختبار: fast-check 5، jsdom 31، jest-dom 8
+
+- **`fast-check` 3.23 ← 5.0.1، `jsdom` 29.1 ← 31.3، `@testing-library/jest-dom` 7.0 ← 8.0** (devDependencies فقط — لا شيء يصل إلى المستخدم).
+- 🔴 **`fc.assert` صار غير متزامن في fast-check 5** (`property` صار النسخة الـasync). اختبار يستدعيه بلا `await` **ينجح حتى لو فشلت الخاصية**: الفشل يصير «Unhandled Rejection» منفصلاً لا يُنسب إلى أي اختبار. جُرّب فعلاً: خاصية فاشلة عمداً ظهرت «passed». وهذه ثوابت الدفتر المالي (القاعدة ١٩). فصار كل `fc.assert` (٢٩ موضعاً في `calculations.invariants.test.ts` و`deposits.test.ts`) `await` داخل اختبار `async`. **والدليل:** كُسرت `splitEven` مؤقتاً، ففشلت ٧ اختبارات بأسمائها لا رفضاً منفصلاً.
+- 🆕 **حارس `src/utils/propertyTests.guard.test.ts`:** يُفشل الحزمة إن كُتب `fc.assert` بلا `await` في أي ملف اختبار — جُرّب على الملف القديم فالتقط كل استدعاء.
+- **fast-check 5 أسقط التصدير الافتراضي:** `import fc from 'fast-check'` ← `import * as fc from 'fast-check'`.
+- **jsdom 31:** يعلن `node ^24.15.0`، فصارت أرضية المشروع `^24.15.0 || >=26.0.0` (كانت 24.12) في `package.json` و*README* و*CLAUDE.md*. CI يأخذ آخر 24 فلا يتأثر. ويوفّر `matchMedia` أصلاً الآن (لا polyfill عندنا يتعارض؛ `haptics.ts` يستدعيه اختيارياً).
+- **jest-dom 8:** كسرُه الوحيد إسقاط Vitest < 5 — نحن على 5.
+- **التحقق (Node 24، JDK 25):** lint · typecheck ×3 · ‏909 اختبار وحدة · ‏166 اختبار قواعد · E2E ‏**47 من 48** (`critical-flow` يفشل بالمثل على `main` لسبب في بيئة الفحص) · build.
+
+---
+
 ## آخر تحديث: 2026-12-19
 
 ### What changed on 2026-12-19 — Sentry 11 (الواجهة والدوال وإضافة Vite)، بلا أن يتّسع ما يُجمع
